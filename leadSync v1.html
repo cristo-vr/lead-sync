@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadSync — Centralize, Score & Auto‑Engage Your Leads</title>
+  <meta name="description" content="LeadSync centralizes leads from Facebook, LinkedIn, and your site, scores them with AI, and auto‑engages to boost your sales effortlessly. Month to month. Cancel anytime." />
+  <meta property="og:title" content="LeadSync — Centralize, Score & Auto‑Engage Your Leads" />
+  <meta property="og:description" content="Centralize your leads, get AI scoring, and automate outreach. Month to month. Cancel anytime." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* How it works (LeadSync steps) */
+  .ls-steps{display:grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(16px, 3vw, 28px)}
+  @media (max-width: 900px){ .ls-steps{grid-template-columns: 1fr} }
+
+  .ls-steps-nav{display:grid; gap:10px; align-self:start}
+
+  /* FIXED alignment for dot + text */
+  .ls-step-btn{
+    display:grid;
+    grid-template-columns: 18px 1fr; /* fixed left column for dot */
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: start;
+    padding:.9rem;
+    border:0;
+    background:#fff;
+    border-radius:14px;
+    cursor:pointer;
+    text-align:left;
+    box-shadow: var(--shadow-soft);
+    transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .ls-step-btn:hover{transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31,41,55,.10)}
+  .ls-step-btn.active{outline: none; background: linear-gradient(135deg, rgba(90,178,255,.18), rgba(255,157,220,.18))}
+
+  .ls-dot{
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    background: linear-gradient(90deg, var(--blue), var(--pink));
+    box-shadow: 0 0 0 4px rgba(90,178,255,.18);
+    grid-column: 1;
+    grid-row: 1 / span 2; /* span both title + mini text */
+  }
+
+  .ls-step-btn strong{
+    grid-column: 2;
+    line-height: 1.2;
+    display: block;
+  }
+
+  .ls-mini{
+    grid-column: 2;
+    margin-top: 2px;
+    color:var(--muted);
+    font-size:.9rem;
+    display:block;
+  }
+
+  .ls-steps-panel{position:relative; overflow:hidden}
+  .ls-illustration{position:absolute; inset:auto -8px -8px auto; opacity:.45; transform: rotate(-2deg)}
+  .ls-illus-svg{width:min(260px, 40vw); height:auto}
+
+  .ls-step-content{display:grid; gap:12px}
+  .ls-progress{position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(31,41,55,.06)}
+  .ls-progress-fill{height:100%; background: linear-gradient(90deg, var(--blue), var(--pink)); width:25%; transition: width .35s ease}
+
+  /* Gradient for numbers only */
+  .accent-gradient{
+    background: linear-gradient(90deg, var(--blue), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Ensure the overall result sentence is black */
+  .roi-output{ color: var(--ink); }
+
+  /* Pretty currency input */
+  .money-input{
+    display:flex; align-items:center; gap:8px;
+    background:#fff; border:2px solid rgba(31,41,55,.12);
+    border-radius:12px; padding:.6rem .75rem;
+    box-shadow: var(--shadow-soft);
+    max-width: 320px;
+  }
+  .money-input:focus-within{
+    border-color: rgba(90,178,255,.7);
+    box-shadow: 0 0 0 4px rgba(90,178,255,.22);
+  }
+  .money-input .prefix{
+    font-weight:800; color:#0b3a60; letter-spacing:.2px;
+  }
+  .money-input .input.pretty{
+    border:0; outline:none; background:transparent; width:100%;
+    padding:.1rem .25rem; font-size:1rem;
+  }
+
+  :root{
+    --blue:#5AB2FF; /* primary */
+    --yellow:#FFE45E;
+    --pink:#FF9DDC;
+    --green:#A2FF86;
+    --purple:#DABFFF;
+    --ink:#1F2937; /* near-black */
+    --muted:#6B7280;
+    --bg:#F8FAFC; /* subtle background */
+    --white:#FFFFFF;
+    --ring: 3px solid rgba(90,178,255,.55);
+    --radius: 16px;
+    --shadow: 0 10px 25px rgba(31,41,55,.08), 0 4px 8px rgba(31,41,55,.06);
+    --shadow-soft: 0 6px 16px rgba(31,41,55,.06);
+    --container: 1200px;
+  }
+
+  html{scroll-behavior:smooth}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at -10% -10%, rgba(90,178,255,.12), transparent 60%),
+      radial-gradient(900px 500px at 110% -10%, rgba(255,228,94,.15), transparent 60%),
+      radial-gradient(900px 500px at 50% 120%, rgba(218,191,255,.12), transparent 60%),
+      var(--bg);
+    line-height:1.6;
+  }
+
+  .container{max-width:var(--container); margin-inline:auto; padding-inline: clamp(16px, 4vw, 32px)}
+
+  /* Utilities */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border:none; border-radius:999px; padding:.875rem 1.25rem; font-weight:600; cursor:pointer; transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease; text-decoration:none}
+  .btn:focus-visible{outline: none; box-shadow:0 0 0 4px rgba(90,178,255,.35)}
+  .btn-primary{background:var(--blue); color:#0B1B2B; box-shadow: var(--shadow)}
+  .btn-primary:hover{transform: translateY(-1px)}
+  .btn-outline{background:transparent; color:var(--ink); border:2px dashed rgba(31,41,55,.25)}
+  .btn-outline:hover{background:rgba(90,178,255,.08)}
+  .btn-orange{background:#FFB357; color:#3a2a10; box-shadow: var(--shadow)}
+  .btn-orange:hover{transform: translateY(-1px)}
+
+  .badge{display:inline-block; padding:.35rem .6rem; border-radius:999px; font-size:.8rem; font-weight:600}
+  .badge-yellow{background:var(--yellow); color:#3a3200}
+
+  .card{background:var(--white); border-radius:var(--radius); box-shadow: var(--shadow); padding: clamp(16px, 2.8vw, 24px); transition: transform .18s ease, box-shadow .25s ease}
+  .card:hover{transform: translateY(-4px); box-shadow: 0 14px 32px rgba(31,41,55,.12), 0 6px 12px rgba(31,41,55,.08)}
+
+  .grid{display:grid; gap: clamp(16px, 2vw, 24px)}
+  .section{padding-block: clamp(56px, 9vw, 96px)}
+  .title{font-family:Poppins, Inter, system-ui, sans-serif; line-height:1.1; letter-spacing:-.02em}
+  .hide{display:none}
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0}
+
+  /* Skip link */
+  .skip-link{position:absolute; inset-inline-start:16px; inset-block-start:-40px; z-index:1000; background:var(--blue); color:#05263E; padding:.5rem .75rem; border-radius:8px; transition: transform .2s ease}
+  .skip-link:focus{transform: translateY(56px)}
+
+  /* Header */
+  #site-header{position:sticky; top:0; z-index:999; backdrop-filter:saturate(140%) blur(10px); background: rgba(255,255,255,.7); border-bottom:1px solid rgba(31,41,55,.06)}
+  .nav{display:flex; align-items:center; justify-content:space-between; height:64px}
+  .logo{display:flex; align-items:center; gap:.6rem; font-weight:800; font-family:Poppins, Inter, system-ui, sans-serif; color:#0b3a60; text-decoration:none}
+  .logo-mark{border-radius:50%; box-shadow: inset 0 0 0 3px #fff, 0 6px 16px rgba(31,41,55,.15); position:relative}
+  .logo{gap:.6rem}
+  .logo-mark::after{content:""; position:absolute; inset:4px; border-radius:50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,255,255,0) 45%), radial-gradient(circle at 70% 70%, rgba(255,255,255,.45), rgba(255,255,255,0) 55%)}
+
+  .nav-links{display:flex; align-items:center; gap: clamp(12px, 2vw, 24px)}
+  .nav-links a{color:var(--ink); text-decoration:none; font-weight:600}
+  .hamburger{display:none}
+
+  @media (max-width: 880px){
+    .hamburger{display:inline-flex; background:transparent; border:0; padding:.5rem; border-radius:10px}
+    .hamburger:focus-visible{outline:none; box-shadow:0 0 0 3px rgba(90,178,255,.4)}
+    .nav-links{display:none}
+    .nav-drawer{position:fixed; inset:64px 0 0 0; background:rgba(255,255,255,.96); backdrop-filter: blur(10px); padding:24px; display:grid; gap:16px; transform: translateY(-6px); box-shadow: 0 20px 40px rgba(31,41,55,.15)}
+    .nav-drawer a{padding:.75rem 1rem; border-radius:12px; background:rgba(90,178,255,.08); text-decoration:none; font-weight:700}
+  }
+
+  /* Hero */
+  #hero{position:relative}
+  #hero .inner{display:grid; grid-template-columns: 1.1fr 1fr; align-items:center; gap: clamp(24px, 4vw, 48px)}
+  @media (max-width: 880px){
+    #hero .inner{grid-template-columns: 1fr}
+  }
+
+  .hero-title{font-size:clamp(28px, 4.6vw, 54px)}
+  .hero-lead{font-size:clamp(16px, 2.2vw, 20px); color:var(--ink)}
+
+  .hero-figure{position:relative; aspect-ratio:1; max-width:520px; margin-inline:auto}
+  .hero-figure .circle{position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 35% 30%, #fff, #EAF5FF 60%, #dff0ff 100%); box-shadow: var(--shadow)}
+  .hero-figure svg{position:absolute; inset:0}
+
+  .doodle-wave{position:absolute; inset-inline:0; inset-block-end:-1px; width:100%; height:120px; pointer-events:none}
+
+  /* Features */
+  #features .cards{grid-template-columns: repeat(4, 1fr)}
+  @media (max-width: 1000px){ #features .cards{grid-template-columns: repeat(2, 1fr)} }
+  @media (max-width: 560px){ #features .cards{grid-template-columns: 1fr} }
+  .feature-card{position:relative; overflow:hidden}
+  .feature-card .icon{width:44px; height:44px; border-radius:12px; display:inline-grid; place-items:center; margin-bottom:12px; box-shadow: var(--shadow-soft)}
+  .feature-card h3{margin:.2rem 0}
+
+  /* ROI */
+  #roi .panel{display:grid; grid-template-columns: 1fr; align-items:start; gap: clamp(24px, 3.5vw, 48px)}
+  .sticky-box{position:sticky; top:88px; z-index:1}
+  .mode-toggle{display:inline-flex; background:#fff; border-radius:999px; padding:6px; box-shadow: var(--shadow-soft)}
+  .mode-toggle button{border:0; background:transparent; padding:.5rem .9rem; border-radius:999px; font-weight:700; cursor:pointer}
+  .mode-toggle button[aria-pressed="true"]{background:var(--blue)}
+
+  .range{display:grid; gap:.25rem}
+  .range label{font-weight:700}
+  .range .ctrl{display:flex; align-items:center; gap:12px}
+  .range output{min-width:64px; text-align:center; font-weight:700; background:linear-gradient(90deg, var(--pink), var(--purple)); color:#2a1942; padding:.35rem .6rem; border-radius:10px; box-shadow: var(--shadow-soft)}
+  input[type="range"]{width:100%; appearance:none; height:10px; border-radius:999px; background:linear-gradient(90deg, rgba(90,178,255,.9), rgba(255,157,220,.9)); outline:none}
+  input[type="range"]::-webkit-slider-thumb{appearance:none; width:24px; height:24px; border-radius:50%; background:#fff; border:3px solid var(--blue); box-shadow:0 6px 14px rgba(31,41,55,.15)}
+  input[type="range"]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid var(--blue)}
+
+  .roi-output{font-size:clamp(22px, 3vw, 32px); font-weight:800; font-family:Poppins, Inter, system-ui, sans-serif}
+  .highlight-gradient{
+    background: linear-gradient(90deg, var(--blue), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Testimonials marquee */
+  .marquee{overflow:hidden; position:relative}
+  .marquee-track{display:flex; gap:16px; will-change:transform; animation: marquee-left 18s linear infinite}
+  @keyframes marquee-left{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+  .quote::before{content:"\201C"; font-size:56px; line-height:0; color:rgba(31,41,55,.18); position:absolute; top:8px; left:16px}
+
+  /* Footer */
+  footer{background:#0B1B2B; color:#D7E8FF}
+  footer a{color:#CFE6FF; text-decoration:none}
+
+  /* In-view animation */
+  [data-animate]{opacity:0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease}
+  [data-animate].in{opacity:1; transform:none}
+
+  @media (prefers-reduced-motion: reduce){
+    *{scroll-behavior:auto !important; animation:none !important; transition:none !important}
+  }
+
+  /* Overlap fixes */
+  .section{position:relative; z-index:0}
+  #hero{overflow:hidden}
+  .doodle-wave{z-index:0}
+  .sticky-box{z-index:1}
+
+  /* Modal (Paystack iframe wrapper) */
+  .modal{position:fixed; inset:0; background:rgba(10,20,30,.5); display:none; align-items:center; justify-content:center; padding:20px; z-index:1000}
+  .modal[open]{display:flex}
+  .modal-card{background:#fff; width:min(760px,96vw); height:min(640px,90vh); border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.28); position:relative; overflow:hidden; display:flex; flex-direction:column}
+  .modal-header{padding:12px 16px; border-bottom:1px solid #EEF2F7; display:flex; align-items:center; justify-content:space-between}
+  .modal-header h3{margin:0; font-size:16px}
+  .modal-body{flex:1; background:#F7FAFF}
+  .modal iframe{border:0; width:100%; height:100%; background:#fff}
+  .modal-close{border:0; background:#fff; border-radius:10px; padding:8px 10px; cursor:pointer; box-shadow: var(--shadow)}
+  .modal-fallback{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px}
+  .hidden{display:none !important}
+</style>
+
+</head>
+<body>
+  <a class="skip-link" href="#hero">Skip to content</a>
+
+  <header id="site-header">
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <a class="logo" href="#hero">
+        <!-- Logo: same shape, clean blue/white/grey palette -->
+        <svg class="logo-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg-clean" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5AB2FF"/>
+              <stop offset="70%" stop-color="#E5E7EB"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+          <circle cx="18" cy="18" r="16" fill="url(#lg-clean)"/>
+          <path d="M10 16c1.5-3.5 5.1-6 9.2-6 1.6 0 3.1.4 4.4 1" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <path d="M23 9l2.5 4.8-5.4.5" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <path d="M26 20c-1.5 3.5-5.1 6-9.2 6-1.6 0-3.1-.4-4.4-1" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <path d="M13 27l-2.5-4.8 5.4-.5" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round"/>
+          <path d="M15 12h6l-3 5-3-5z" fill="#4B5563" opacity=".95"/>
+        </svg>
+        <span>LeadSync</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#login">Login</a>
+        <a class="btn btn-orange" href="#pricing" data-open-checkout>Get Started</a>
+      </nav>
+      <button class="hamburger" id="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="nav-drawer hide" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Mobile menu">
+      <a href="#features" onclick="closeMenu()">Features</a>
+      <a href="#pricing" onclick="closeMenu()">Pricing</a>
+      <a href="#login" onclick="closeMenu()">Login</a>
+      <a class="btn btn-orange" href="#pricing" data-open-checkout onclick="closeMenu()">Get Started</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Hero -->
+    <section id="hero" class="section">
+      <div class="container inner">
+        <div>
+          <h1 class="title hero-title" data-animate>Lead management that runs itself.</h1>
+          <p class="hero-lead" data-animate style="transition-delay:.06s">Consolidate Facebook, LinkedIn, and website leads in one place; score them with AI; and trigger instant, human‑friendly outreach—so you convert more, with less effort.</p>
+          <div style="display:flex; gap:12px; margin-top:18px" data-animate>
+            <a class="btn btn-primary" href="#pricing" data-open-checkout>Get Started</a>
+            <a class="btn btn-outline" href="#features">View Features</a>
+          </div>
+        </div>
+        <div class="hero-figure" aria-hidden="true" data-animate>
+          <div class="circle"></div>
+          <!-- abstract doodle -->
+          <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="grad1" x1="0" x2="1">
+                <stop offset="0%" stop-color="#FF9DDC"/>
+                <stop offset="100%" stop-color="#DABFFF"/>
+              </linearGradient>
+            </defs>
+            <g>
+              <circle cx="200" cy="200" r="120" fill="url(#grad1)" opacity="0.9" />
+              <circle cx="165" cy="175" r="12" fill="#2e2150"/>
+              <circle cx="235" cy="175" r="12" fill="#2e2150"/>
+              <path d="M150 230 Q200 270 250 230" fill="none" stroke="#2e2150" stroke-width="6" stroke-linecap="round"/>
+              <g fill="#FFE45E" opacity=".9">
+                <path d="M60 90 l6 12 14 2 -10 10 2 14 -12 -6 -12 6 2 -14 -10 -10 14 -2z"/>
+                <path d="M320 70 l4 8 10 2 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -2z"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <!-- background wave -->
+      <svg class="doodle-wave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C 300,80 900,-40 1200,40 L1200,120 L0,120 Z" fill="rgba(90,178,255,.15)"></path>
+      </svg>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div style="text-align:center; margin-bottom:28px">
+          <span class="badge badge-yellow">Why LeadSync?</span>
+          <h2 class="title" style="font-size:clamp(24px,3.6vw,40px)">Everything you need to turn leads into revenue</h2>
+          <p style="color:var(--muted)">Simple tools, smart automation, and friendly UX ✨</p>
+        </div>
+        <div class="grid cards">
+          <article class="card feature-card" data-animate>
+            <div class="icon" style="background:var(--blue)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b3a60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="3"/><path d="M7 21h10"/></svg>
+            </div>
+            <h3 class="title" style="font-size:20px">Centralized Dashboard</h3>
+            <p style="color:var(--muted)">Bring Facebook, LinkedIn, forms, and chat into one tidy view—minus the chaos.</p>
+          </article>
+          <article class="card feature-card" data-animate style="transition-delay:.04s">
+            <div class="icon" style="background:var(--purple)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2a1942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/><path d="M9 12a3 3 0 1 0 6 0"/></svg>
+            </div>
+            <h3 class="title" style="font-size:20px">AI Lead Scoring</h3>
+            <p style="color:var(--muted)">Prioritize hot prospects automatically—spend time where it pays.</p>
+          </article>
+          <article class="card feature-card" data-animate style="transition-delay:.08s">
+            <div class="icon" style="background:var(--pink)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3a1031" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6"/><path d="M8 12H2"/><path d="M16 6l6 6-6 6"/><path d="M2 12l6-6-6 6 6 6"/></svg>
+            </div>
+            <h3 class="title" style="font-size:20px">Instant Outreach</h3>
+            <p style="color:var(--muted)">Auto‑send emails or SMS with friendly templates that feel human.</p>
+          </article>
+          <article class="card feature-card" data-animate style="transition-delay:.12s">
+            <div class="icon" style="background:var(--green)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b3a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 class="title" style="font-size:20px">Dormant Lead Alerts</h3>
+            <p style="color:var(--muted)">Nudge old contacts at the perfect moment—no one slips through.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- Process / How it works -->
+    <section id="process" class="section">
+      <div class="container">
+        <div style="text-align:center; margin-bottom:28px">
+          <span class="badge badge-yellow">How it works</span>
+          <h2 class="title" style="font-size:clamp(24px,3.6vw,40px)">From sign‑up to live in under 24 hours</h2>
+          <p style="color:var(--muted)">Simple, guided, and done‑for‑you.</p>
+        </div>
+
+        <div class="ls-steps">
+          <!-- Left: Step buttons -->
+          <div class="ls-steps-nav card">
+            <button class="ls-step-btn active" data-step="1">
+              <span class="ls-dot" aria-hidden="true"></span>
+              <strong>1) Sign up</strong>
+              <span class="ls-mini">Create your account in minutes</span>
+            </button>
+            <button class="ls-step-btn" data-step="2">
+              <span class="ls-dot" aria-hidden="true"></span>
+              <strong>2) Discovery call</strong>
+              <span class="ls-mini">Meet our team to map your needs</span>
+            </button>
+            <button class="ls-step-btn" data-step="3">
+              <span class="ls-dot" aria-hidden="true"></span>
+              <strong>3) We build your system</strong>
+              <span class="ls-mini">Integrations, scoring & workflows</span>
+            </button>
+            <button class="ls-step-btn" data-step="4">
+              <span class="ls-dot" aria-hidden="true"></span>
+              <strong>4) Go live in &lt; 24 hours</strong>
+              <span class="ls-mini">Flip the switch and start converting</span>
+            </button>
+          </div>
+
+          <!-- Right: Step content -->
+          <div class="ls-steps-panel card">
+            <div class="ls-illustration" aria-hidden="true">
+              <!-- doodle-style SVG that changes color subtly with step -->
+              <svg viewBox="0 0 200 140" class="ls-illus-svg">
+                <defs>
+                  <linearGradient id="lsGrad" x1="0" x2="1">
+                    <stop offset="0%" stop-color="var(--blue)"/>
+                    <stop offset="100%" stop-color="var(--pink)"/>
+                  </linearGradient>
+                </defs>
+                <rect x="10" y="10" width="180" height="120" rx="16" fill="url(#lsGrad)" opacity=".18"/>
+                <path d="M30 50h140M30 80h110M30 110h90" stroke="url(#lsGrad)" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+                <circle cx="160" cy="80" r="10" fill="url(#lsGrad)"/>
+              </svg>
+            </div>
+            <div class="ls-step-content">
+              <h3 class="title" id="ls-step-title">Sign up</h3>
+              <p id="ls-step-desc" style="color:var(--muted)">
+                Create your account and choose the LeadSync — Unlimited plan. You’ll get a welcome email and a link to book your discovery call.
+              </p>
+              <div style="display:flex; gap:12px; flex-wrap:wrap">
+                <a class="btn btn-primary" href="#pricing" data-open-checkout>Get Started</a>
+                <button class="btn btn-outline" id="ls-next">Next step →</button>
+              </div>
+            </div>
+
+            <!-- subtle progress line -->
+            <div class="ls-progress" aria-hidden="true">
+              <div class="ls-progress-fill" style="width:25%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROI -->
+    <section id="roi" class="section">
+      <div class="container panel">
+        <div class="sticky-box">
+          <div class="card" style="background:linear-gradient(135deg, rgba(90,178,255,.25), rgba(255,157,220,.25)); border:2px dashed rgba(31,41,55,.12)">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px">
+              <h2 class="title" style="font-size:clamp(20px,3.2vw,28px)">What’s your potential boost?</h2>
+              <div class="mode-toggle" role="group" aria-label="Calculator mode">
+                <button id="roi-mode-revenue" aria-pressed="true" aria-controls="roi-revenue">Revenue</button>
+                <button id="roi-mode-time" aria-pressed="false" aria-controls="roi-time">Time Saved</button>
+              </div>
+            </div>
+
+            <!-- Revenue Mode -->
+            <div id="roi-revenue" class="grid" style="gap:16px">
+              <div class="range">
+                <label for="leads-slider">Monthly inbound leads</label>
+                <div class="ctrl">
+                  <input id="leads-slider" type="range" min="10" max="500" step="10" value="100" aria-describedby="leads-help">
+                  <output id="leads-output" for="leads-slider">100</output>
+                </div>
+                <small id="leads-help" style="color:var(--muted)">Range: 10–500</small>
+              </div>
+
+              <div class="range">
+                <label for="ltv-slider">Average client LTV (R)</label>
+                <div class="ctrl">
+                  <input id="ltv-slider" type="range" min="1000" max="50000" step="1000" value="5000" aria-describedby="ltv-help">
+                  <output id="ltv-output" for="ltv-slider">R 5,000</output>
+                </div>
+                <small id="ltv-help" style="color:var(--muted)">Range: R1,000–R50,000</small>
+              </div>
+
+              <p id="roi-output" class="roi-output">With LeadSync’s <strong>20% average conversion boost</strong>, you could gain <strong>R8,300</strong> more per month!</p>
+            </div>
+
+            <!-- Time Mode -->
+            <div id="roi-time" class="grid hide" style="gap:16px">
+              <div class="range">
+                <label for="hours-slider">Hours spent manually managing leads per week</label>
+                <div class="ctrl">
+                  <input id="hours-slider" type="range" min="5" max="40" step="1" value="12" aria-describedby="hours-help">
+                  <output id="hours-output" for="hours-slider">12 hrs</output>
+                </div>
+                <small id="hours-help" style="color:var(--muted)">Range: 5–40</small>
+              </div>
+
+              <div class="range">
+                <label for="hourly-input">How much is your time worth? (R/hour)</label>
+                <div class="money-input">
+                  <span class="prefix">R</span>
+                  <input id="hourly-input" class="input pretty" type="number" min="50" max="10000" step="50" value="200" inputmode="decimal" aria-describedby="rate-help" placeholder="200">
+                </div>
+                <small id="rate-help" style="color:var(--muted)">Tip: many teams estimate between R150–R400/hour.</small>
+              </div>
+
+
+              <p class="roi-output" id="time-output">Save <strong>48 hours/month</strong>, worth <strong>R9,600</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="section">
+      <div class="container">
+        <div style="text-align:center; margin-bottom:24px">
+          <h2 class="title" style="font-size:clamp(24px,3.6vw,40px)">What our customers think</h2>
+          <p style="color:var(--muted)">Hover a card to pause</p>
+        </div>
+        <div class="marquee" aria-label="Customer testimonials auto-scrolling list">
+          <div class="marquee-track" id="marquee-track">
+            <!-- 10 unique testimonials (names only), then duplicate for seamless loop -->
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Thandi M.</strong></figcaption><p>“We triaged 1,200 leads in a week without burnout. The AI scores are scary accurate.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Johan P.</strong></figcaption><p>“Dormant alerts paid for the tool in month one.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Leila K.</strong></figcaption><p>“Outreach runs while we sleep. We focus on real conversations.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Nomsa R.</strong></figcaption><p>“Onboarding was 20 minutes. The dashboard is bliss.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>David A.</strong></figcaption><p>“Centralized inbox ended our tab chaos.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Priya S.</strong></figcaption><p>“Lead scoring surfaces the right people at the right time.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Mpho T.</strong></figcaption><p>“Instant SMS follow‑ups doubled our replies.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Chantelle B.</strong></figcaption><p>“Reports make weekly standups painless.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Neo K.</strong></figcaption><p>“The little automations add up to big time saved.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Alex H.</strong></figcaption><p>“Best value we’ve added this year.”</p></figure>
+
+            <!-- duplicate the same 10 again for seamless scroll -->
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Thandi M.</strong></figcaption><p>“We triaged 1,200 leads in a week without burnout. The AI scores are scary accurate.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Johan P.</strong></figcaption><p>“Dormant alerts paid for the tool in month one.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Leila K.</strong></figcaption><p>“Outreach runs while we sleep. We focus on real conversations.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Nomsa R.</strong></figcaption><p>“Onboarding was 20 minutes. The dashboard is bliss.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>David A.</strong></figcaption><p>“Centralized inbox ended our tab chaos.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Priya S.</strong></figcaption><p>“Lead scoring surfaces the right people at the right time.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Mpho T.</strong></figcaption><p>“Instant SMS follow‑ups doubled our replies.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Chantelle B.</strong></figcaption><p>“Reports make weekly standups painless.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Neo K.</strong></figcaption><p>“The little automations add up to big time saved.”</p></figure>
+            <figure class="card quote" style="min-width:320px"><figcaption><strong>Alex H.</strong></figcaption><p>“Best value we’ve added this year.”</p></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="card" data-animate>
+          <h2 class="title" style="font-size:clamp(24px,3.6vw,36px); margin-top:0">Simple pricing</h2>
+          <p style="color:var(--muted)">One plan. Unlimited leads. Month to month. Cancel anytime.</p>
+          <div class="card" style="background:linear-gradient(135deg, rgba(90,178,255,.25), rgba(162,255,134,.25)); margin-top:16px">
+            <h3 class="title" style="font-size:22px; margin-top:0">LeadSync — Unlimited</h3>
+            <p style="font-size:32px; margin:.25rem 0"><strong>R999</strong> <span style="font-size:16px; color:var(--muted)">/ month</span></p>
+            <ul style="columns:2; gap:24px; list-style:none; padding:0; margin:12px 0">
+              <li>• Centralized lead inbox</li>
+              <li>• AI lead scoring & prioritization</li>
+              <li>• Instant email & SMS outreach</li>
+              <li>• Dormant lead alerts</li>
+              <li>• Team assignments & notes</li>
+              <li>• Zapier & webhook integrations</li>
+              <li>• Export & reporting</li>
+              <li>• Unlimited teammates</li>
+            </ul>
+            <a class="btn btn-primary" href="#" id="pay-link" data-open-checkout>Get Started</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (clean, no socials; Funnel Flow mention + logo + CTA) -->
+  <footer id="footer" class="section" role="contentinfo">
+    <div class="container">
+      <div class="grid" style="grid-template-columns: 1.2fr 1fr; gap:24px; align-items:center">
+        <div>
+          <a class="logo" href="#hero" style="color:#D7E8FF; text-decoration:none">
+            <span class="logo-mark" aria-hidden="true"></span>
+            <span>LeadSync</span>
+          </a>
+          <p style="color:#C0D8F5; max-width:60ch">LeadSync is a product by <strong>Funnel Flow</strong>. Month to month. Cancel anytime.</p>
+          <a class="btn btn-primary" href="#pricing" data-open-checkout>Get Started</a>
+          <p style="margin-top:18px; color:#9CC6F4">© <span id="year"></span> Funnel Flow. All rights reserved.</p>
+        </div>
+        <div style="justify-self:end; text-align:center">
+          <img src="https://storage.googleapis.com/msgsndr/7pGUcGu5ZIDGhYvcdv40/media/68348937016c695120f6915b.png" alt="Funnel Flow logo" style="max-width:160px; height:auto; background:#fff; padding:8px; border-radius:12px; box-shadow: 0 6px 16px rgba(31,41,55,.15)">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal for Paystack hosted checkout (popup-style) -->
+  <dialog class="modal" id="checkout-modal" aria-labelledby="checkout-title" aria-modal="true">
+    <div class="modal-card" role="document">
+      <div class="modal-header">
+        <h3 id="checkout-title">Secure checkout</h3>
+        <button class="modal-close" id="close-modal" aria-label="Close checkout">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="checkout-frame" src="" title="Paystack checkout"></iframe>
+        <div id="iframe-fallback" class="modal-fallback hidden">
+          <div style="background:#fff; padding:20px; border-radius:14px; box-shadow: var(--shadow); text-align:center; max-width:460px">
+            <p>We couldn’t open the checkout in a popup on this browser.</p>
+            <p><a class="btn btn-primary" id="fallback-link" href="https://paystack.shop/pay/lead-sync-unlimited" target="_blank" rel="noopener">Open secure checkout in new tab</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+    <script>
+    (function(){
+      document.documentElement.classList.remove('no-js');
+
+      // Mobile menu
+      const menuBtn = document.getElementById('menu-toggle');
+      const drawer = document.getElementById('mobile-menu');
+      const closeOnEsc = (e)=>{ if(e.key === 'Escape'){ closeMenu(); menuBtn.focus(); } };
+      window.closeMenu = function(){ drawer.classList.add('hide'); menuBtn.setAttribute('aria-expanded','false'); document.removeEventListener('keydown', closeOnEsc); };
+      function openMenu(){ drawer.classList.remove('hide'); menuBtn.setAttribute('aria-expanded','true'); document.addEventListener('keydown', closeOnEsc); }
+      menuBtn?.addEventListener('click', ()=>{ const expanded = menuBtn.getAttribute('aria-expanded') === 'true'; expanded ? closeMenu() : openMenu(); });
+
+      // In-view animations
+      const observer = ('IntersectionObserver' in window) ? new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{ if(entry.isIntersecting){ entry.target.classList.add('in'); observer.unobserve(entry.target); } });
+      }, { threshold: 0.12 }) : null;
+      document.querySelectorAll('[data-animate]')?.forEach(el=>{ if(observer) observer.observe(el); else el.classList.add('in'); });
+
+      // Year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Calculator utilities
+      const currency = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 });
+      const number = new Intl.NumberFormat('en-ZA');
+      const roundTo100 = (x)=> Math.round(x / 100) * 100;
+
+      // Revenue mode elements
+      const leadsSlider = document.getElementById('leads-slider');
+      const ltvSlider = document.getElementById('ltv-slider');
+      const leadsOut = document.getElementById('leads-output');
+      const ltvOut = document.getElementById('ltv-output');
+      const roiOut = document.getElementById('roi-output');
+
+      function updateRevenue(){
+        const leads = Number(leadsSlider.value);
+        const ltv = Number(ltvSlider.value);
+        leadsOut.textContent = number.format(leads);
+        ltvOut.textContent = currency.format(ltv);
+
+        const extra = roundTo100((leads * 0.20) * (ltv / 12));
+        const extraTxt = `<span class="accent-gradient">${currency.format(extra)}</span>`;
+        roiOut.innerHTML = `Use LeadSync to boost your conversion rate and earn an extra ${extraTxt} in revenue per month!`;
+      }
+      leadsSlider.addEventListener('input', updateRevenue);
+      ltvSlider.addEventListener('input', updateRevenue);
+      updateRevenue();
+
+      // Time mode elements
+      const hoursSlider = document.getElementById('hours-slider');
+      const hoursOut = document.getElementById('hours-output');
+      const timeOut = document.getElementById('time-output');
+      const hourlyInput = document.getElementById('hourly-input');
+
+      function updateTime(){
+        const h = Number(hoursSlider.value);
+        const rate = Math.max(0, Number(hourlyInput?.value || 0));
+        const monthly = h * 4;
+        const value = monthly * rate;
+
+        hoursOut.textContent = number.format(h) + ' hrs';
+
+        const hoursTxt = `<span class="accent-gradient">${number.format(monthly)} hours</span>`;
+        const valueTxt = `<span class="accent-gradient">${currency.format(value)}</span>`;
+        timeOut.innerHTML = `Save ${hoursTxt} per month, worth ${valueTxt}.`;
+      }
+      hoursSlider.addEventListener('input', updateTime);
+      hourlyInput?.addEventListener('input', updateTime);
+      updateTime();
+
+      // Mode toggle
+      const revenueBtn = document.getElementById('roi-mode-revenue');
+      const timeBtn = document.getElementById('roi-mode-time');
+      const revenuePanel = document.getElementById('roi-revenue');
+      const timePanel = document.getElementById('roi-time');
+      function setMode(mode){
+        const isRevenue = mode === 'revenue';
+        revenueBtn.setAttribute('aria-pressed', isRevenue ? 'true' : 'false');
+        timeBtn.setAttribute('aria-pressed', !isRevenue ? 'true' : 'false');
+        revenuePanel.classList.toggle('hide', !isRevenue);
+        timePanel.classList.toggle('hide', isRevenue);
+        (isRevenue ? leadsSlider : hoursSlider).focus();
+      }
+      revenueBtn.addEventListener('click', ()=> setMode('revenue'));
+      timeBtn.addEventListener('click', ()=> setMode('time'));
+
+      // Testimonials: pause only when hovering a testimonial card
+      const marqueeTrack = document.getElementById('marquee-track');
+      document.querySelectorAll('#marquee-track .card').forEach(card=>{
+        card.addEventListener('mouseenter', ()=> marqueeTrack.style.animationPlayState = 'paused');
+        card.addEventListener('mouseleave', ()=> marqueeTrack.style.animationPlayState = 'running');
+      });
+
+      // Paystack hosted page in a popup-style modal (iframe) with safe fallback
+      const PAYSTACK_LINK = "https://paystack.shop/pay/lead-sync-unlimited";
+      const modal = document.getElementById('checkout-modal');
+      const frame = document.getElementById('checkout-frame');
+      const fallback = document.getElementById('iframe-fallback');
+      const closeBtn = document.getElementById('close-modal');
+
+      let fallbackTimer = null;
+      let frameLoaded = false;
+
+      function openCheckout(e){
+        e.preventDefault();
+
+        // reset state
+        frameLoaded = false;
+        if (fallbackTimer) { clearTimeout(fallbackTimer); }
+        fallback.classList.add('hidden');
+
+        // load checkout
+        frame.src = PAYSTACK_LINK;
+
+        // show modal
+        if (typeof modal.showModal === 'function') { modal.showModal(); } 
+        else { modal.setAttribute('open',''); }
+        document.body.style.overflow = 'hidden';
+
+        // only show fallback if iframe hasn't loaded in time
+        fallbackTimer = setTimeout(() => {
+          if (!frameLoaded) fallback.classList.remove('hidden');
+        }, 5000);
+      }
+
+      // mark iframe as loaded
+      frame.addEventListener('load', () => {
+        frameLoaded = true;
+        fallback.classList.add('hidden');
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+      });
+
+      function closeCheckout(){
+        frame.src = 'about:blank';
+        frameLoaded = false;
+        if (fallbackTimer) { clearTimeout(fallbackTimer); }
+        fallback.classList.add('hidden');
+
+        if (typeof modal.close === 'function') { modal.close(); } 
+        else { modal.removeAttribute('open'); }
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-open-checkout]').forEach(btn => btn.addEventListener('click', openCheckout));
+      closeBtn?.addEventListener('click', closeCheckout);
+      modal?.addEventListener('click', (e)=>{ if (e.target === modal) closeCheckout(); });
+      window.addEventListener('keydown', (e)=>{ if (e.key === 'Escape' && modal.hasAttribute('open')) closeCheckout(); });
+    // --- How it works: interactive steps ---
+      const stepMap = {
+        1: {
+          title: "Sign up",
+          desc: "Create your account and choose the LeadSync — Unlimited plan. You’ll get a welcome email and a link to book your discovery call."
+        },
+        2: {
+          title: "Discovery call",
+          desc: "You’ll meet our team (15–20 minutes) so we can understand your lead sources, current bottlenecks, and automation goals."
+        },
+        3: {
+          title: "We build your system",
+          desc: "We connect your channels (Facebook, LinkedIn, web forms), set up AI scoring, outreach workflows, and dormant lead alerts."
+        },
+        4: {
+          title: "Go live in < 24 hours",
+          desc: "We flip the switch, monitor the first leads, and hand you a tidy dashboard—so you start converting right away."
+        }
+      };
+
+      const stepButtons = Array.from(document.querySelectorAll('.ls-step-btn'));
+      const titleEl = document.getElementById('ls-step-title');
+      const descEl = document.getElementById('ls-step-desc');
+      const progressFill = document.querySelector('.ls-progress-fill');
+      const nextBtn = document.getElementById('ls-next');
+      const processSection = document.getElementById('process');
+
+      let currentStep = 1;
+      let stepTimer = null;
+      const maxStep = 4;
+
+      function renderStep(n){
+        currentStep = n;
+        // update buttons
+        stepButtons.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.step) === n));
+        // update content
+        titleEl.textContent = stepMap[n].title;
+        descEl.textContent = stepMap[n].desc;
+        // update progress
+        progressFill.style.width = (n * 25) + '%';
+      }
+
+      function goNext(){
+        const next = currentStep >= maxStep ? 1 : currentStep + 1;
+        renderStep(next);
+      }
+
+      stepButtons.forEach(btn=>{
+        btn.addEventListener('click', ()=> renderStep(Number(btn.dataset.step)));
+      });
+
+      nextBtn?.addEventListener('click', goNext);
+
+      // auto‑advance every 6s; pause when user hovers the section
+      function startAuto(){ stepTimer = setInterval(goNext, 6000); }
+      function stopAuto(){ if(stepTimer){ clearInterval(stepTimer); stepTimer = null; } }
+
+      processSection?.addEventListener('mouseenter', stopAuto);
+      processSection?.addEventListener('mouseleave', startAuto);
+
+      renderStep(1);
+      startAuto();
+
+    })();
+  </script>
+
+</body>
+</html>
